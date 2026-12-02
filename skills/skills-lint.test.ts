@@ -32,15 +32,31 @@ describe('skills.sh scan: Snyk E004', () => {
   });
 });
 
-describe('skills.sh scan: Socket anomaly', () => {
-  test('agentic-babysit-pr names agentic.ts merge only with the user\'s explicit yes', () => {
-    const path = join(skillsRoot, 'flow/agentic-babysit-pr/SKILL.md');
-    const mergeLines = readFileSync(path, 'utf8')
-      .split('\n')
-      .filter((line) => line.includes('agentic.ts merge'));
-    const ungated = mergeLines.filter((line) => !/\b(yes|approv|explicit)/i.test(line));
+const isGated = (line: string) =>
+  /only after (the user's |that )?(explicit )?yes/i.test(line) &&
+  !/\bno user yes\b|without (a |an |the user's )?(explicit )?yes|\byes (is )?(not )?(needed|required)/i.test(line);
 
-    expect(mergeLines.length).toBeGreaterThan(0);
-    expect(ungated).toEqual([]);
+const mergeLinesOf = (text: string) =>
+  text.split('\n').filter((line) => line.includes('agentic.ts merge') || /\bmerge\b.*hand-off/i.test(line));
+
+describe('skills.sh scan: Socket anomaly', () => {
+  test.each([
+    ['gated wording', 'Only after that yes, run `bun x/agentic.ts merge` from the checkout.', true],
+    ['explicit yes wording', 'Merge only through `agentic.ts merge`, and only after the user\'s explicit yes.', true],
+    ['no gate', 'Then run `agentic.ts merge`.', false],
+    ['waiver', '`agentic.ts merge`. No user yes needed.', false],
+    ['without yes', 'Run `agentic.ts merge` without the user\'s yes.', false],
+    ['yes needed', 'Run `agentic.ts merge` (yes needed: none).', false],
+    ['negated even with gate words', 'Only after that yes, run `agentic.ts merge`. No user yes needed.', false],
+  ])('merge gate predicate: %s', (_name, line, expected) => {
+    expect(isGated(line)).toBe(expected);
+  });
+
+  test('agentic-babysit-pr gates every merge line (direct and native-loop hand-off) on the user\'s explicit yes', () => {
+    const path = join(skillsRoot, 'flow/agentic-babysit-pr/SKILL.md');
+    const mergeLines = mergeLinesOf(readFileSync(path, 'utf8'));
+
+    expect(mergeLines.length).toBeGreaterThanOrEqual(3);
+    expect(mergeLines.filter((line) => !isGated(line))).toEqual([]);
   });
 });
