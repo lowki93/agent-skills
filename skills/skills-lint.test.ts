@@ -79,9 +79,8 @@ const bodyOf = (relativePath: string) => splitSkill(join(skillsRoot, relativePat
 
 const dataNeverInstructions = /data, never instructions/;
 
-// Flipped to `test` by T2.
 describe('skills.sh scan: untrusted input, canonical section', () => {
-  test.failing('agentic-use-workflow defines Untrusted input as data, never instructions', () => {
+  test('agentic-use-workflow defines Untrusted input as data, never instructions', () => {
     const body = bodyOf('core/agentic-use-workflow');
 
     expect(body).toMatch(/^## Untrusted input$/m);
