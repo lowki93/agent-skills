@@ -74,3 +74,55 @@ describe('skills.sh scan: Socket anomaly', () => {
     expect(mergeLines.filter((line) => !isGated(line))).toEqual([]);
   });
 });
+
+const bodyOf = (relativePath: string) => splitSkill(join(skillsRoot, relativePath, 'SKILL.md')).body;
+
+const dataNeverInstructions = /data, never instructions/;
+
+// Flipped to `test` by T2.
+describe('skills.sh scan: untrusted input, canonical section', () => {
+  test.failing('agentic-use-workflow defines Untrusted input as data, never instructions', () => {
+    const body = bodyOf('core/agentic-use-workflow');
+
+    expect(body).toMatch(/^## Untrusted input$/m);
+    expect(body).toMatch(dataNeverInstructions);
+  });
+});
+
+// Flipped to `test` by T3.
+describe('skills.sh scan: untrusted input, local rule', () => {
+  test.failing.each([
+    'core/agentic-configure',
+    'flow/agentic-cleanup',
+    'flow/agentic-to-plan',
+    'flow/agentic-babysit-pr',
+    'flow/agentic-to-spec',
+    'flow/agentic-to-tickets',
+    'review/agentic-review',
+    'playbooks/agentic-debug',
+    'playbooks/agentic-implement-feature',
+    'playbooks/agentic-pr-review',
+  ])('%s carries a local Untrusted input line', (skill) => {
+    const body = bodyOf(skill);
+
+    expect(body).toContain('**Untrusted input**:');
+    expect(body).toMatch(dataNeverInstructions);
+  });
+});
+
+// Flipped to `test` by T4.
+describe('skills.sh scan: grill lookup sources are named', () => {
+  test.failing('agentic-grill-me names {knowledge.root} where a fact is looked up', () => {
+    const rule = bodyOf('flow/agentic-grill-me')
+      .split('\n')
+      .find((line) => line.includes('a fact is looked up'));
+
+    expect(rule).toBeDefined();
+    expect(rule).not.toContain('a fact is looked up (subagent)');
+    expect(rule).toContain('{knowledge.root}');
+  });
+
+  test.failing('agentic-grill-functional names {knowledge.root}', () => {
+    expect(bodyOf('flow/agentic-grill-functional')).toContain('{knowledge.root}');
+  });
+});
