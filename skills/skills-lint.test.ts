@@ -18,8 +18,7 @@ const splitSkill = (path: string) => {
 };
 
 describe('skills.sh scan: Snyk E004', () => {
-  // Remove `.failing` once agentic-implement stops advertising --override-escalations (T2).
-  test.failing('every --flag in an argument-hint is explained in the skill body', () => {
+  test('every --flag in an argument-hint is explained in the skill body', () => {
     const unexplained = findSkillFiles(skillsRoot).flatMap((path) => {
       const { frontmatter, body } = splitSkill(path);
       const hint = frontmatter.match(/^argument-hint:\s*(.*)$/m)?.[1] ?? '';
