@@ -33,8 +33,7 @@ describe('skills.sh scan: Snyk E004', () => {
 });
 
 describe('skills.sh scan: Socket anomaly', () => {
-  // Remove `.failing` once agentic-babysit-pr gates the merge on the user's yes (T3).
-  test.failing('agentic-babysit-pr names agentic.ts merge only with the user\'s explicit yes', () => {
+  test('agentic-babysit-pr names agentic.ts merge only with the user\'s explicit yes', () => {
     const path = join(skillsRoot, 'flow/agentic-babysit-pr/SKILL.md');
     const mergeLines = readFileSync(path, 'utf8')
       .split('\n')

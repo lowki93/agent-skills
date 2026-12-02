@@ -6,7 +6,7 @@ argument-hint: "[<slug> | <PR number/url>]"
 
 # Babysit PR
 
-Get the PR to merge-ready, keep it there until it merges, then clean up when standalone (under a playbook, `agentic-use-workflow` `references/playbook.md` runs cleanup). Merge only through `agentic.ts merge`.
+Get the PR to merge-ready, keep it there until it merges, then clean up when standalone (under a playbook, `agentic-use-workflow` `references/playbook.md` runs cleanup). Merge only through `agentic.ts merge`, and only after the user's explicit yes.
 
 Call the Skill tool with "agentic-use-workflow" (no Skill tool → open its SKILL.md and follow it) unless already loaded.
 
@@ -49,7 +49,7 @@ Every commit pushed after the PR opened went through step 3's review; nothing is
 
 CI green and no unresolved actionable thread → merge-ready: report once, log it as a `note` event, keep watching. The report: PR link, pending approvals, tickets, artifacts, remaining minors, open escalations, plus any lines the caller passed (e.g. the root cause from `agentic-debug`).
 
-Then run `bun {agentic-use-workflow}/scripts/agentic.ts merge` from the PR's checkout; refused → stop, report the failed condition, ask.
+Ask the user, with the merge-ready report, for an explicit yes to merge. Only after that yes, run `bun {agentic-use-workflow}/scripts/agentic.ts merge` from the PR's checkout; refused → stop, report the failed condition, ask. No yes → keep watching; the user may merge themselves (the Stop rule then takes over).
 
 ## Stop
 
