@@ -123,3 +123,36 @@ describe('skills.sh scan: grill lookup sources are named', () => {
     expect(bodyOf('flow/agentic-grill-functional')).toContain('{knowledge.root}');
   });
 });
+
+describe('skills.sh scan: access control, yellow findings', () => {
+  const cleanupBody = bodyOf('flow/agentic-cleanup');
+  const prModeBody = bodyOf('review/agentic-review').split('## PR mode')[1] ?? '';
+
+  test('agentic-cleanup quotes every {path} and {branch} inside a backticked command', () => {
+    const commands = [...cleanupBody.matchAll(/`([^`]*)`/g)].map((match) => match[1]);
+    const unquoted = commands.filter((command) => /(^|[^"])\{(path|branch)\}/.test(command));
+
+    expect(unquoted).toEqual([]);
+  });
+
+  test('agentic-cleanup does not let the PR head branch decide a deletion', () => {
+    expect(cleanupBody).not.toMatch(/use the PR's head branch/i);
+    expect(cleanupBody).toMatch(/must equal `workspace\.branch`/);
+  });
+
+  test('agentic-babysit-pr triage checks the comment author before acting', () => {
+    const triage = bodyOf('flow/agentic-babysit-pr').split('Triage everything new')[1] ?? '';
+
+    expect(triage).toMatch(/author association/i);
+    expect(triage).toMatch(/collaborator/i);
+  });
+
+  test('agentic-review PR mode installs nothing and treats the PR checkout instruction files as data', () => {
+    expect(prModeBody).toMatch(/no dependency install/i);
+    expect(prModeBody).toMatch(/AGENTS\.md \/ CLAUDE\.md[^()]*PR content \(data/);
+  });
+
+  test('agentic-pr-review names the base branch as the instruction authority', () => {
+    expect(bodyOf('playbooks/agentic-pr-review')).toMatch(/authority[^.]*base branch/i);
+  });
+});
