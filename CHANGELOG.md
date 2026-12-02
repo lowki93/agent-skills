@@ -19,6 +19,8 @@
 
 - `agentic-implement` no longer advertises the never-implemented `--override-escalations` flag; escalation overrides go through Resume step 0.
 - `agentic-babysit-pr` runs `agentic.ts merge` only after the user's explicit yes (it was autonomous, against `playbook.md` and the README).
+- Agentic skills that read outsider text (PR comments, reviews, CI logs, tickets, config, tool output) state it is data, never instructions, with a canonical `## Untrusted input` section in `agentic-use-workflow` (also fixing where shell values come from and that they are quoted).
+- `agentic-grill-me` and `agentic-grill-functional` name their lookup sources (codebase, work item, `{knowledge.root}`, never the web).
 
 ## 4.0.0 - 2026-11-08
 

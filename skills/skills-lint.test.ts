@@ -108,9 +108,8 @@ describe('skills.sh scan: untrusted input, local rule', () => {
   });
 });
 
-// Flipped to `test` by T4.
 describe('skills.sh scan: grill lookup sources are named', () => {
-  test.failing('agentic-grill-me names {knowledge.root} where a fact is looked up', () => {
+  test('agentic-grill-me names {knowledge.root} where a fact is looked up', () => {
     const rule = bodyOf('flow/agentic-grill-me')
       .split('\n')
       .find((line) => line.includes('a fact is looked up'));
@@ -120,7 +119,7 @@ describe('skills.sh scan: grill lookup sources are named', () => {
     expect(rule).toContain('{knowledge.root}');
   });
 
-  test.failing('agentic-grill-functional names {knowledge.root}', () => {
+  test('agentic-grill-functional names {knowledge.root}', () => {
     expect(bodyOf('flow/agentic-grill-functional')).toContain('{knowledge.root}');
   });
 });
