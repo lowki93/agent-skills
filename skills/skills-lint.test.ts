@@ -88,9 +88,8 @@ describe('skills.sh scan: untrusted input, canonical section', () => {
   });
 });
 
-// Flipped to `test` by T3.
 describe('skills.sh scan: untrusted input, local rule', () => {
-  test.failing.each([
+  test.each([
     'core/agentic-configure',
     'flow/agentic-cleanup',
     'flow/agentic-to-plan',
