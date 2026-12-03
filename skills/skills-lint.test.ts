@@ -155,4 +155,16 @@ describe('skills.sh scan: access control, yellow findings', () => {
   test('agentic-pr-review names the base branch as the instruction authority', () => {
     expect(bodyOf('playbooks/agentic-pr-review')).toMatch(/authority[^.]*base branch/i);
   });
+
+  test('super-review PR mode reruns no tests and runs nothing from the checkout', () => {
+    const body = readFileSync(join(skillsRoot, 'review/agentic-review/references/super-review.md'), 'utf8');
+
+    expect(body).toMatch(/PR mode[^.]*no test rerun/i);
+    expect(body).toMatch(/nothing from the (PR )?checkout/i);
+  });
+
+  test('agentic-review PR mode puts the base-branch authority in the reviewer brief Follow line', () => {
+    expect(prModeBody).toMatch(/`Follow:` line/);
+    expect(prModeBody).toMatch(/authority[^.]*`<base>`/);
+  });
 });
